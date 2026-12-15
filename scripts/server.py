@@ -27,7 +27,7 @@ from typing import Any, Dict, List, Optional, Tuple
 APP_URI = "ui://quota-cockpit/dashboard.html"
 APP_MIME = "text/html;profile=mcp-app"
 SERVER_NAME = "quota-cockpit"
-SERVER_VERSION = "1.0.0"
+SERVER_VERSION = "1.1.0"
 
 WINDOW_SECONDS = {
     "5h": 5 * 3600,
@@ -38,6 +38,7 @@ DEFAULT_PREFS = {
     "autoRefreshSec": 60,
     "warnThresholdPct": 20,
     "compactMode": False,
+    "themeSkin": "liquid-glass",
 }
 
 _AUTH_CACHE: Dict[str, Any] = {"ts": 0.0, "data": None}
@@ -196,6 +197,10 @@ class CockpitStore:
             prefs["warnThresholdPct"] = val
         if "compactMode" in updates:
             prefs["compactMode"] = bool(updates["compactMode"])
+        if "themeSkin" in updates:
+            skin = str(updates["themeSkin"])
+            if skin in ("liquid-glass", "bento-minimal", "zen-warm", "cyber-neon"):
+                prefs["themeSkin"] = skin
         self.prefs_path.write_text(
             json.dumps(prefs, ensure_ascii=False, indent=2), encoding="utf-8"
         )
@@ -649,6 +654,7 @@ def build_tools_list() -> List[Dict[str, Any]]:
                     "autoRefreshSec": {"type": "integer"},
                     "warnThresholdPct": {"type": "integer"},
                     "compactMode": {"type": "boolean"},
+                    "themeSkin": {"type": "string"},
                     "clearHistory": {"type": "boolean"},
                     "surface": {"type": "string"},
                 },
