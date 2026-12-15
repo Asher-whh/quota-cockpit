@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "cockpit": {
+      "command": "python",
+      "args": [
+        "-u",
+        "${PLUGIN_ROOT}/scripts/server.py",
+        "--data-dir",
+        "${PLUGIN_DATA}"
+      ]
+    }
+  }
+}

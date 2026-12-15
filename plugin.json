@@ -1,0 +1,15 @@
+{
+  "name": "quota-cockpit",
+  "displayName": "Quota Cockpit",
+  "version": "1.0.0",
+  "description": "实时可视化监控模型额度（5小时冲刺与每周总额百分比、秒级重置倒计时、消耗配速与历史趋势）及本地会话存储占用的原生看板插件。",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "wanghh9285"
+  },
+  "suggestedPrompts": [
+    "打开额度与会话可视化看板",
+    "在当前对话展示我的实时模型额度卡片",
+    "查看各模型组剩余额度、重置倒计时并给出模型选用建议"
+  ]
+}
