@@ -13,6 +13,13 @@ const state = {
   tickTimer: null,
 };
 
+const SKINS = [
+  { id: "liquid-glass", short: "🌊 液态玻璃", name: "Liquid Glass 液态毛玻璃", desc: "柔和极光渐变 + 半透明磨砂玻璃质感" },
+  { id: "bento-minimal", short: "🍱 极简格", name: "Bento 便当格极简", desc: "高对比度清爽卡片，专注核心数据" },
+  { id: "zen-warm", short: "🍵 禅意风", name: "禅意暖调护眼", desc: "温润宣纸与青玉配色，长时间阅读舒适" },
+  { id: "cyber-neon", short: "⚡ 赛博风", name: "Cyber Neon 暗夜霓虹", desc: "深邃黑底 + 青紫霓虹微光仪表盘" },
+];
+
 const SERIES_META = [
   { key: "gemini-5h", label: "Gemini 5h", color: "#38bdf8" },
   { key: "gemini-weekly", label: "Gemini 每周", color: "#0ea5e9" },
@@ -407,8 +414,24 @@ function renderStorageTab(d) {
 }
 
 function renderSettingsTab(d) {
-  const prefs = d.prefs || { autoRefreshSec: 60, warnThresholdPct: 20, compactMode: false };
+  const prefs = d.prefs || { autoRefreshSec: 60, warnThresholdPct: 20, compactMode: false, themeSkin: "liquid-glass" };
+  const activeSkin = prefs.themeSkin || "liquid-glass";
+  const skinCardsHtml = SKINS.map(
+    (s) => `
+      <button class="skin-card ${activeSkin === s.id ? "active" : ""}" data-skin-pick="${s.id}">
+        <div style="font-weight:700;font-size:12.5px;">${s.name}</div>
+        <div style="font-size:11px;color:var(--qc-text-muted);">${s.desc}</div>
+      </button>
+    `
+  ).join("");
   return `
+    <div class="panel-card">
+      <div class="panel-head">
+        <span class="panel-title">🎨 视觉皮肤风格（一键切换并自动保存）</span>
+      </div>
+      <div class="skin-cards-grid">${skinCardsHtml}</div>
+    </div>
+
     <div class="panel-card">
       <div class="panel-head">
         <span class="panel-title">⚙️ 看板显示与告警偏好（自动持久化保存）</span>
@@ -589,11 +612,19 @@ function render() {
   const isInline = d.surface === "inline";
   document.body.classList.toggle("is-inline", isInline);
 
+  const activeSkin = (d.prefs && d.prefs.themeSkin) || "liquid-glass";
+  document.body.dataset.skin = activeSkin;
+
   const compactClass = d.prefs && d.prefs.compactMode ? "is-compact" : "";
   const auth = d.auth || {};
   const subText = auth.account
     ? `${auth.account} · agy v${auth.cliVersion || "?"} · 更新于 ${d.fetchedAtLabel || "-"}`
     : `更新于 ${d.fetchedAtLabel || "-"}`;
+
+  const skinBarHtml = SKINS.map(
+    (s) =>
+      `<button class="skin-pill ${activeSkin === s.id ? "active" : ""}" data-skin-pick="${s.id}" title="${s.name}">${s.short}</button>`
+  ).join("");
 
   let bodyHtml = "";
   if (!d.ok) {
@@ -635,6 +666,7 @@ function render() {
           </div>
         </div>
         <div class="topbar-actions">
+          ${!isInline ? `<div class="skin-bar">${skinBarHtml}</div>` : ""}
           ${
             !isInline
               ? `<button class="btn" id="btn-toggle-compact" title="切换紧凑/标准视图">${
@@ -676,6 +708,20 @@ function render() {
   if (btnCompact) {
     btnCompact.onclick = () => updatePrefs({ compactMode: !Boolean(d.prefs?.compactMode) });
   }
+
+  document.querySelectorAll("[data-skin-pick]").forEach((btn) => {
+    btn.onclick = () => {
+      const nextSkin = btn.getAttribute("data-skin-pick");
+      if (!nextSkin) return;
+      // Optimistic instant visual switch
+      if (state.data && state.data.prefs) {
+        state.data.prefs.themeSkin = nextSkin;
+      }
+      document.body.dataset.skin = nextSkin;
+      render();
+      updatePrefs({ themeSkin: nextSkin });
+    };
+  });
 
   document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
     btn.onclick = () => {
